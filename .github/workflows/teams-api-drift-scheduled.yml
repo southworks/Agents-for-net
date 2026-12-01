@@ -245,7 +245,6 @@ jobs:
     permissions:
       contents: read
       actions: read
-      copilot-requests: write
     env:
       COPILOT_MODEL: ${{ vars.TEAMS_API_REVIEW_MODEL || 'gpt-5.3-codex' }}
       COPILOT_CLI_VERSION: '1.0.101'
@@ -314,9 +313,11 @@ jobs:
         continue-on-error: true
         timeout-minutes: 20
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
           COPILOT_HOME: ${{ runner.temp }}/teams-impact-copilot
-        run: bash scripts/TeamsApiDrift/run-impact-review.sh
+        run: |
+          : "${COPILOT_GITHUB_TOKEN:?Configure the COPILOT_GITHUB_TOKEN Actions secret to run this review}"
+          bash scripts/TeamsApiDrift/run-impact-review.sh
 
       - name: Validate decisions, source evidence, and review identity
         id: validate-review
@@ -375,7 +376,6 @@ jobs:
     timeout-minutes: 35
     permissions:
       contents: read
-      copilot-requests: write
     env:
       ARTIFACTS: artifacts/teams-api-drift/behavior
       REVIEW_WORKSPACE: ${{ github.workspace }}/.teams-behavior-review
@@ -424,9 +424,11 @@ jobs:
       - name: Review outbound wire behaviors
         timeout-minutes: 20
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
           COPILOT_HOME: ${{ runner.temp }}/teams-behavior-copilot
-        run: bash scripts/TeamsApiDrift/run-behavior-review.sh
+        run: |
+          : "${COPILOT_GITHUB_TOKEN:?Configure the COPILOT_GITHUB_TOKEN Actions secret to run this review}"
+          bash scripts/TeamsApiDrift/run-behavior-review.sh
 
       - name: Validate and render advisory behavior report
         if: always()
